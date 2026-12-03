@@ -21,17 +21,12 @@
     "dist:linux": "electron-builder --linux"
   },
   "dependencies": {
-    "@cursor/sdk": "^1.2.0",
-    "@rive-app/canvas": "^2.42.1"
+    "@cursor/sdk": "^1.5.4",
+    "@rive-app/canvas": "^2.57.1"
   },
   "devDependencies": {
-    "electron": "^44.3.0",
-    "electron-builder": "^26.15.3"
-  },
-  "overrides": {
-    "@connectrpc/connect-node": {
-      "undici": "^6.28.1"
-    }
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "wisp.ghost",
