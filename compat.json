@@ -1,10 +1,10 @@
 {
-  "wisp": "1.2.0",
+  "wisp": "1.3.0",
   "tested": {
-    "wisp": "1.2.0",
-    "cursorSdk": "1.2.0",
-    "electron": "44.3.0",
-    "agy": "1.2.7",
-    "opencode": "1.18.31"
+    "wisp": "1.3.0",
+    "cursorSdk": "1.5.4",
+    "electron": "45.6.1",
+    "agy": "1.5.23",
+    "opencode": "1.19.6"
   }
 }
