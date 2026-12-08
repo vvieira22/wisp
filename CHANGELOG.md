@@ -5,19 +5,27 @@ All notable changes to the Wisp project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.3.0] - 2026-12-03
+## [1.3.0] - 2026-12-08
 
 ### Added
 - **Multi-Workspace Context**:
   - Select multiple project folders (primary workspace + up to 4 extra roots, max 5 total) to share one unified agent context across repositories.
   - Workspace bar displays each folder as a chip with quick add (`+`), remove (`×`), and promote-to-primary controls, persisting extra roots per configuration.
   - Passes extra workspace roots natively to all supported engines: Cursor (`local.dirs`), Antigravity (`--add-dir`), and OpenCode (`references` via `OPENCODE_CONFIG_CONTENT`).
+- **Markdown Tables**:
+  - Render GitHub-flavored Markdown tables in chat replies with column alignment, inline formatting, escaped pipes, and horizontal scroll containers.
 
 ### Changed
 - **Updated Dependencies & Tested Stack**:
   - Upgraded `@cursor/sdk` (`1.2.0` → `1.5.4`), `electron` (`44.3.0` → `45.6.1`), `@rive-app/canvas` (`2.42.1` → `2.57.1`), and `electron-builder` (`26.15.3` → `26.18.0`).
   - Updated tested CLI baselines in `compat.json` for Antigravity CLI (`agy` `1.2.7` → `1.5.23`) and OpenCode CLI (`opencode` `1.18.31` → `1.19.6`).
   - Removed obsolete `@connectrpc/connect-node` / `undici` override.
+
+### Fixed
+- **OpenCode Interactive Permissions & Event Stream**:
+  - Switched OpenCode runs to `opencode serve` with `/event` SSE streaming and `/permission/:id/reply`, ensuring in-chat permission prompts fire instead of being auto-rejected and tool updates render reliably.
+- **macOS Workspace Symlink Resolution**:
+  - Resolved symlinks in `normCwd` so `sameCwd` and `extraDirs` treat symlink aliases (like `/var` → `/private/var` on macOS) and real paths as the same directory.
 
 ## [1.2.0] - 2026-10-29
 
