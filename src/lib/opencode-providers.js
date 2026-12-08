@@ -258,7 +258,7 @@ function mapOpenCodeJson(ev, acc) {
     return out;
   }
 
-  if (type === "tool_use" || type === "tool-use") {
+  if (type === "tool_use" || type === "tool-use" || type === "tool") {
     out.push({ type: "tool", text: toolLabel(part) });
     return out;
   }

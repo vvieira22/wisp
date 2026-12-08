@@ -116,10 +116,19 @@ function paramsEqual(a, b) {
   return JSON.stringify(a || []) === JSON.stringify(b || []);
 }
 
+function realpathOrKeep(raw) {
+  const resolved = path.resolve(raw);
+  try {
+    return fs.realpathSync(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
 function normCwd(cwd) {
   const raw = String(cwd || "").trim();
   if (!raw) return "";
-  return path.resolve(raw).replace(/[\\/]+$/, "");
+  return realpathOrKeep(raw).replace(/[\\/]+$/, "");
 }
 
 function sameCwd(a, b) {
@@ -132,12 +141,7 @@ function sameCwd(a, b) {
 function resolveCwd(cwd) {
   const raw = String(cwd || "").trim();
   if (!raw) throw new Error("Escolhe a pasta do projeto.");
-  let resolved = path.resolve(raw);
-  try {
-    resolved = fs.realpathSync(resolved);
-  } catch {
-    /* keep resolved path; stat below fails if it does not exist */
-  }
+  const resolved = realpathOrKeep(raw);
   let st;
   try {
     st = fs.statSync(resolved);

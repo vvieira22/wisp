@@ -88,13 +88,29 @@ assert.equal(thinkToggle.kind, "toggle");
 assert.equal(thinkToggle.paramId, "thinking");
 assert.equal(thinkToggle.onValue, "true");
 assert.equal(thinkToggle.offValue, "false");
-const { agentForMode, OpenCodeAgent } = require("../../electron/agent-opencode.js");
+const { agentForMode, openCodeModelRef, OpenCodeAgent } = require("../../electron/agent-opencode.js");
 assert.equal(agentForMode("ask"), "plan");
 assert.equal(agentForMode("plan"), "plan");
 assert.equal(agentForMode("agent"), "build");
+assert.deepEqual(openCodeModelRef("deepseek/deepseek-flash", "none"), {
+  providerID: "deepseek",
+  modelID: "deepseek-flash",
+  variant: "none",
+});
+assert.deepEqual(openCodeModelRef("deepseek/deepseek-flash", ""), {
+  providerID: "deepseek",
+  modelID: "deepseek-flash",
+});
+assert.equal(openCodeModelRef("composer-2.5", ""), null);
+assert.equal(openCodeModelRef("", ""), null);
 const agentOcSrc = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../electron/agent-opencode.js"), "utf8");
 assert.match(agentOcSrc, /opencodeModelsArgs\(provider,\s*true\)/);
 assert.match(agentOcSrc, /providerEnv\(provider,\s*key/);
+// Regression guard: `opencode run --format json` swallows/auto-rejects
+// permission asks. Drives the server API instead so the popup can fire.
+assert.match(agentOcSrc, /\["serve",\s*"--port"/);
+assert.doesNotMatch(agentOcSrc, /\["run",/);
+assert.doesNotMatch(agentOcSrc, /"--auto"/);
 {
   const oc = new OpenCodeAgent();
   oc.bind("ses_x", [{ role: "user", text: "oi" }, { role: "tool", text: "⚙ bash" }]);
@@ -125,6 +141,19 @@ const bus = mapOpenCodeBus(
   { sessionId: "" },
 );
 assert.equal(bus[0].permissionId, "per_2");
+
+const busTool = mapOpenCodeBus(
+  {
+    type: "message.part.updated",
+    properties: {
+      sessionID: "ses_z",
+      part: { id: "prt_1", type: "tool", tool: "read", state: { status: "completed", input: { filePath: "a.js" } } },
+    },
+  },
+  { sessionId: "" },
+);
+assert.equal(busTool[0].type, "tool");
+assert.match(busTool[0].text, /read/);
 
 assert.equal(thinkingOn([]), false);
 assert.equal(thinkingOn([{ id: "thinking", value: "true" }]), true);

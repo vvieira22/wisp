@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { extraDirs, sameDirs } = require("../../electron/agent");
+const { extraDirs, sameCwd, sameDirs } = require("../../electron/agent");
 const { withReferenceEnv } = require("../../electron/agent-opencode");
 const { agyPrintArgs } = require("../../electron/agent-antigravity");
 
@@ -12,14 +12,22 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "wisp-ws-"));
 const a = path.join(root, "a");
 const b = path.join(root, "b");
 const c = path.join(root, "c");
+const aLink = path.join(root, "a-link");
 fs.mkdirSync(a);
 fs.mkdirSync(b);
 fs.mkdirSync(c);
+fs.symlinkSync(a, aLink, process.platform === "win32" ? "junction" : "dir");
 
+assert.ok(sameCwd(aLink, a), "sameCwd must treat symlink/junction aliases and realpaths as the same folder");
 assert.deepEqual(
   extraDirs(a, [b, a, b, path.join(root, "missing"), c]).map((dir) => path.basename(dir)),
   ["b", "c"],
   "extraDirs must resolve, dedupe, and drop the primary/invalid folders",
+);
+assert.deepEqual(
+  extraDirs(aLink, [b, a, c]).map((dir) => path.basename(dir)),
+  ["b", "c"],
+  "extraDirs must drop the primary folder even when cwd is a symlink alias (e.g. macOS /var -> /private/var)",
 );
 assert.ok(sameDirs([b, c], [b, c]), "sameDirs must match identical roots");
 assert.ok(!sameDirs([b], [b, c]), "sameDirs must reject a different root set");

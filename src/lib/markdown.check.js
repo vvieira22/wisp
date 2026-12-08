@@ -23,4 +23,11 @@ assert.doesNotMatch(html, /<script>/i);
 assert.match(renderMarkdown("[site](https://example.com)"), /target="_blank"/);
 assert.doesNotMatch(renderMarkdown("[perigoso](javascript:alert(1))"), /href=/i);
 
+const table = renderMarkdown(
+  ["| Objeto | Usa? |", "|---|---|", "| Diário | Não (snapshot) |", "| Custom | Sim |"].join("\n"),
+);
+assert.match(table, /<div class="md-table"><table><thead><tr><th>Objeto<\/th><th>Usa\?<\/th><\/tr><\/thead>/);
+assert.match(table, /<tbody><tr><td>Diário<\/td><td>Não \(snapshot\)<\/td><\/tr>/);
+assert.doesNotMatch(table, /<p>/);
+
 console.log("markdown check ok");
