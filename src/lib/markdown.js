@@ -193,6 +193,41 @@ function isHorizontalRule(line) {
   return /^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(line);
 }
 
+function tableCells(line) {
+  let text = line.trim();
+  if (text[0] === "|") text = text.slice(1);
+  if (text[text.length - 1] === "|" && !isEscaped(text, text.length - 1)) text = text.slice(0, -1);
+  const cells = [];
+  let cell = "";
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === "\\" && text[i + 1] === "|") {
+      cell += "|";
+      i++;
+      continue;
+    }
+    if (char === "|") {
+      cells.push(cell.trim());
+      cell = "";
+      continue;
+    }
+    cell += char;
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function isTableSeparator(line) {
+  if (!line || !line.includes("-")) return false;
+  const inner = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  if (!inner.includes("|")) return false;
+  return inner.split("|").every((cell) => /^\s*:?-+:?\s*$/.test(cell));
+}
+
+function isTableStart(lines, index) {
+  return !!lines[index] && lines[index].includes("|") && isTableSeparator(lines[index + 1]);
+}
+
 function isBlockStart(line) {
   return (
     !!fenceStart(line) ||
@@ -201,6 +236,33 @@ function isBlockStart(line) {
     !!listItem(line) ||
     isHorizontalRule(line)
   );
+}
+
+function renderTable(lines, index) {
+  const header = tableCells(lines[index]);
+  const aligns = tableCells(lines[index + 1]).map((cell) => {
+    const left = cell.startsWith(":");
+    const right = cell.endsWith(":");
+    return left && right ? "center" : right ? "right" : left ? "left" : "";
+  });
+  let i = index + 2;
+  const rows = [];
+  while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+    rows.push(tableCells(lines[i]));
+    i++;
+  }
+  const cell = (tag, value, column) =>
+    `<${tag}${aligns[column] ? ` style="text-align:${aligns[column]}"` : ""}>${inlineMarkdown(value || "")}</${tag}>`;
+  let html = `<div class="md-table"><table><thead><tr>${header
+    .map((value, column) => cell("th", value, column))
+    .join("")}</tr></thead>`;
+  if (rows.length) {
+    html += `<tbody>${rows
+      .map((row) => `<tr>${header.map((_, column) => cell("td", row[column], column)).join("")}</tr>`)
+      .join("")}</tbody>`;
+  }
+  html += "</table></div>";
+  return { html, next: i };
 }
 
 function renderMarkdown(source) {
@@ -267,9 +329,18 @@ function renderMarkdown(source) {
       continue;
     }
 
+    if (isTableStart(lines, i)) {
+      const table = renderTable(lines, i);
+      html += table.html;
+      i = table.next;
+      continue;
+    }
+
     const paragraph = [line];
     i++;
-    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) paragraph.push(lines[i++]);
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i]) && !isTableStart(lines, i)) {
+      paragraph.push(lines[i++]);
+    }
     html += `<p>${inlineMarkdown(paragraph.join("\n"))}</p>`;
   }
 
