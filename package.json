@@ -1,6 +1,6 @@
 {
   "name": "wisp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Desktop ghost that talks to a local Cursor agent.",
   "author": "vvieira22",
@@ -11,7 +11,7 @@
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node src/lib/usage.check.js && node src/lib/pet-state.check.js && node src/lib/markdown.check.js && node src/lib/opencode-providers.check.js && node src/lib/attachments.check.js && node src/lib/logs.check.js && node src/lib/crypto.check.js && node src/lib/i18n.check.js && node src/lib/compat.check.js && node src/lib/chats.check.js && node src/lib/queue.check.js && node src/lib/chat.ui.check.js && node src/lib/files.check.js && node src/lib/folders.check.js && node src/lib/tls.check.js && node src/lib/lan.check.js && node src/lib/mobile-bridge.check.js",
+    "check": "node src/lib/usage.check.js && node src/lib/pet-state.check.js && node src/lib/markdown.check.js && node src/lib/opencode-providers.check.js && node src/lib/attachments.check.js && node src/lib/logs.check.js && node src/lib/crypto.check.js && node src/lib/i18n.check.js && node src/lib/compat.check.js && node src/lib/chats.check.js && node src/lib/queue.check.js && node src/lib/chat.ui.check.js && node src/lib/workspaces.check.js && node src/lib/files.check.js && node src/lib/folders.check.js && node src/lib/tls.check.js && node src/lib/lan.check.js && node src/lib/mobile-bridge.check.js",
     "compat:release-notes": "node scripts/compat-release-notes.js",
     "release:notes": "node scripts/generate-release-notes.js",
     "pack": "electron-builder --dir",
@@ -21,17 +21,12 @@
     "dist:linux": "electron-builder --linux"
   },
   "dependencies": {
-    "@cursor/sdk": "^1.2.0",
-    "@rive-app/canvas": "^2.42.1"
+    "@cursor/sdk": "^1.5.4",
+    "@rive-app/canvas": "^2.57.1"
   },
   "devDependencies": {
-    "electron": "^44.3.0",
-    "electron-builder": "^26.15.3"
-  },
-  "overrides": {
-    "@connectrpc/connect-node": {
-      "undici": "^6.28.1"
-    }
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "wisp.ghost",

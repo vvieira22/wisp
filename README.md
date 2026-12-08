@@ -185,11 +185,11 @@ Versions in [`compat.json`](compat.json) are what this Wisp release was built an
 
 | Component | Tested version |
 | :--- | :--- |
-| Wisp | 1.2.0 |
-| @cursor/sdk | 1.0.31 |
-| Electron | 44.3.0 |
-| Antigravity CLI (`agy`) | 1.2.7 |
-| OpenCode CLI (`opencode`) | 1.18.31 |
+| Wisp | 1.3.0 |
+| @cursor/sdk | 1.5.4 |
+| Electron | 45.6.1 |
+| Antigravity CLI (`agy`) | 1.5.23 |
+| OpenCode CLI (`opencode`) | 1.19.6 |
 
 For maintainers: after bumping dependencies or re-testing CLIs, update `compat.json`, run `npm run check`, and paste `npm run compat:release-notes` into the GitHub release body.
 
